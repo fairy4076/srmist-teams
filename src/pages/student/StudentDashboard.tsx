@@ -42,8 +42,9 @@ export default function StudentDashboard() {
     }
   };
 
-  const representativeTeams = myTeams?.filter(team => team.is_representative) || [];
-  const totalSubmissions = representativeTeams.length * 2; // Mock data
+  // For now, all teams are treated equally since is_representative doesn't exist
+  const representativeTeams = myTeams || [];
+  const totalSubmissions = 0; // No submissions functionality yet
 
   return (
     <div className="min-h-screen bg-muted/30">

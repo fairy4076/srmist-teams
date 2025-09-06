@@ -1,9 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
 
-const supabaseUrl = 'https://your-project.supabase.co';
-const supabaseAnonKey = 'your-anon-key';
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Re-export for convenience
+export { supabase };
 
 // Database helpers
 export const db = {
@@ -86,7 +84,6 @@ export const db = {
       .from('team_members')
       .select(`
         team_id,
-        is_representative,
         teams (
           id,
           name,
@@ -124,7 +121,6 @@ export const db = {
       .from('team_members')
       .select(`
         student_id,
-        is_representative,
         profiles (
           full_name
         )
@@ -146,75 +142,6 @@ export const db = {
       .single();
     
     if (error) throw new Error(`Failed to add team member: ${error.message}`);
-    return data;
-  },
-
-  async toggleRepresentative(teamId: string, studentId: string) {
-    // First, get current representative status
-    const { data: currentMember } = await supabase
-      .from('team_members')
-      .select('is_representative')
-      .eq('team_id', teamId)
-      .eq('student_id', studentId)
-      .single();
-
-    if (!currentMember) throw new Error('Team member not found');
-
-    const newRepStatus = !currentMember.is_representative;
-
-    // If setting as representative, remove representative status from others
-    if (newRepStatus) {
-      await supabase
-        .from('team_members')
-        .update({ is_representative: false })
-        .eq('team_id', teamId);
-    }
-
-    // Update the target member
-    const { data, error } = await supabase
-      .from('team_members')
-      .update({ is_representative: newRepStatus })
-      .eq('team_id', teamId)
-      .eq('student_id', studentId)
-      .select()
-      .single();
-
-    if (error) throw new Error(`Failed to toggle representative: ${error.message}`);
-    return data;
-  },
-
-  // Submission helpers
-  async getTeamSubmissions(teamId: string) {
-    const { data, error } = await supabase
-      .from('team_submissions')
-      .select(`
-        id,
-        file_url,
-        created_at,
-        submitted_by,
-        profiles (
-          full_name
-        )
-      `)
-      .eq('team_id', teamId)
-      .order('created_at', { ascending: false });
-    
-    if (error) throw new Error(`Failed to get submissions: ${error.message}`);
-    return data || [];
-  },
-
-  async uploadSubmission(teamId: string, submittedBy: string, fileUrl: string) {
-    const { data, error } = await supabase
-      .from('team_submissions')
-      .insert({
-        team_id: teamId,
-        submitted_by: submittedBy,
-        file_url: fileUrl
-      })
-      .select()
-      .single();
-    
-    if (error) throw new Error(`Failed to upload submission: ${error.message}`);
     return data;
   },
 
@@ -257,6 +184,7 @@ export const auth = {
       email,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: {
           full_name: fullName,
           role
@@ -280,7 +208,10 @@ export const auth = {
 
     const { error } = await supabase.auth.resend({
       type: 'signup',
-      email
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`
+      }
     });
 
     if (error) throw error;
@@ -315,14 +246,14 @@ export const storage = {
     const filePath = `team_${teamId}/${fileName}`;
 
     const { data, error } = await supabase.storage
-      .from('team-submissions')
+      .from('Submissions')
       .upload(filePath, file);
 
     if (error) throw new Error(`Failed to upload file: ${error.message}`);
     
     // Get public URL
     const { data: urlData } = supabase.storage
-      .from('team-submissions')
+      .from('Submissions')
       .getPublicUrl(filePath);
 
     return {
@@ -333,7 +264,7 @@ export const storage = {
 
   async getSignedUrl(path: string) {
     const { data, error } = await supabase.storage
-      .from('team-submissions')
+      .from('Submissions')
       .createSignedUrl(path, 3600); // 1 hour expiry
 
     if (error) throw new Error(`Failed to get signed URL: ${error.message}`);

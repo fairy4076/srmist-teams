@@ -44,12 +44,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Listen for auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       
       if (session?.user) {
-        await loadProfile(session.user.id);
+        // Use setTimeout to defer async work and prevent deadlock
+        setTimeout(() => {
+          loadProfile(session.user.id);
+        }, 0);
       } else {
         setProfile(null);
         setLoading(false);
@@ -62,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loadProfile = async (userId: string) => {
     try {
       const profileData = await db.getProfile(userId);
-      setProfile(profileData);
+      setProfile(profileData as Profile);
     } catch (error) {
       console.error('Error loading profile:', error);
       // If profile doesn't exist, create one from user metadata
