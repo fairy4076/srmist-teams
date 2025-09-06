@@ -50,7 +50,7 @@ export default function Landing() {
                 asChild
                 variant="outline"
                 size="lg"
-                className="border-white/30 text-white hover:bg-white/10 min-w-[200px]"
+                className="border-white text-white hover:bg-white hover:text-primary min-w-[200px]"
               >
                 <Link to="/login/teacher" className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5" />
