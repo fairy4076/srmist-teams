@@ -7,8 +7,43 @@ import { Link } from 'react-router-dom';
 export default function Landing() {
   return (
     <div className="min-h-screen">
+      {/* Top Navigation Header */}
+      <header className="absolute top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border/50">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <GraduationCap className="w-8 h-8 text-primary" />
+              <span className="text-xl font-bold text-foreground">Class Team Space</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+              >
+                <Link to="/login/student" className="flex items-center gap-2">
+                  <Users className="w-4 h-4" />
+                  Student Login
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="sm"
+                className="bg-primary hover:bg-primary-hover shadow-soft"
+              >
+                <Link to="/login/teacher" className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  Teacher Login
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
       {/* Hero Section */}
-      <section className="hero-gradient text-white">
+      <section className="hero-gradient text-white pt-24">
         <div className="container mx-auto px-4 py-20">
           <div className="text-center max-w-4xl mx-auto">
             <motion.div
@@ -48,9 +83,8 @@ export default function Landing() {
               
               <Button
                 asChild
-                variant="outline"
                 size="lg"
-                className="border-white text-white hover:bg-white hover:text-primary min-w-[200px]"
+                className="bg-white/10 text-white border border-white/30 hover:bg-white hover:text-primary transition-smooth backdrop-blur-sm min-w-[200px]"
               >
                 <Link to="/login/teacher" className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5" />
