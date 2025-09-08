@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { BookOpen, Eye, EyeOff, ArrowLeft, RefreshCw, Shield } from 'lucide-react';
 
 const loginSchema = z.object({
@@ -44,20 +45,27 @@ export default function TeacherLogin() {
     try {
       await signIn(data.email, data.password);
       
-      // Check if user has teacher role
-      if (profile && profile.role !== 'teacher' && profile.role !== 'admin') {
+      // Profile should now be loaded after signIn completes
+      // Get fresh profile data to check role
+      const { data: freshProfile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', (await supabase.auth.getUser()).data.user?.id)
+        .single();
+      
+      // Check if user has teacher/admin role
+      if (!freshProfile || (freshProfile.role !== 'teacher' && freshProfile.role !== 'admin')) {
         toast({
           title: 'Access Denied',
-          description: 'This portal is for teacher accounts only. Please use the student login.',
+          description: 'This portal is for teacher and admin accounts only. Please contact an administrator if you need teacher access.',
           variant: 'destructive',
         });
-        navigate('/login/student');
         return;
       }
       
       toast({
         title: 'Welcome back!',
-        description: 'Successfully signed in to teacher portal.',
+        description: `Successfully signed in to teacher portal as ${freshProfile.role}.`,
       });
       navigate('/dashboard');
     } catch (error: any) {

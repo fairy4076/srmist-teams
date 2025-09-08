@@ -91,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = async (email: string, password: string) => {
     const { user: signedInUser } = await auth.signInWithEmail(email, password);
     if (signedInUser) {
+      // Wait for profile to load before resolving
       await loadProfile(signedInUser.id);
     }
   };
