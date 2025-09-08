@@ -202,14 +202,17 @@ export type Database = {
       }
       team_members: {
         Row: {
+          is_representative: boolean
           student_id: string
           team_id: string
         }
         Insert: {
+          is_representative?: boolean
           student_id: string
           team_id: string
         }
         Update: {
+          is_representative?: boolean
           student_id?: string
           team_id?: string
         }
@@ -226,6 +229,48 @@ export type Database = {
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_submissions: {
+        Row: {
+          content: string | null
+          created_at: string | null
+          file_url: string | null
+          id: string
+          team_id: string | null
+          uploaded_by: string | null
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string | null
+          file_url?: string | null
+          id?: string
+          team_id?: string | null
+          uploaded_by?: string | null
+        }
+        Update: {
+          content?: string | null
+          created_at?: string | null
+          file_url?: string | null
+          id?: string
+          team_id?: string | null
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_submissions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_submissions_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -274,6 +319,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_student_and_related: {
+        Args: { target_id: string }
+        Returns: undefined
+      }
       get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: string
