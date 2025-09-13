@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { GraduationCap, Users, BookOpen, ArrowRight, Shield, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function Landing() {
   return (
@@ -16,6 +17,7 @@ export default function Landing() {
               <span className="text-xl font-bold text-foreground">Class Team Space</span>
             </div>
             <div className="flex items-center gap-3">
+              <ThemeToggle />
               <Button
                 asChild
                 variant="outline"
